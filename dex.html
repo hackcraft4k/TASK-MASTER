@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weekstack Clone</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: #f9fafb;
+        color: #1f2937;
+        transition: all 0.3s ease;
+      }
+
+      /* Dark mode */
+      body.dark-mode {
+        background-color: #1a1a1a;
+        color: #e5e5e5;
+      }
+
+      body.dark-mode .app-container {
+        background-color: #1a1a1a;
+      }
+
+      body.dark-mode .header {
+        background-color: #2d2d2d;
+        border-bottom-color: #404040;
+      }
+
+      body.dark-mode .btn-secondary {
+        background-color: #404040;
+        color: #e5e5e5;
+      }
+
+      body.dark-mode .btn-secondary:hover {
+        background-color: #4d4d4d;
+      }
+
+      body.dark-mode .btn-primary {
+        background-color: #3b82f6;
+      }
+
+      body.dark-mode .time-column {
+        background-color: #2d2d2d;
+        border-right-color: #404040;
+      }
+
+      body.dark-mode .day-header {
+        background-color: #2d2d2d;
+        border-bottom-color: #404040;
+      }
+
+      body.dark-mode .time-cell:hover {
+        background-color: #2d2d2d;
+      }
+
+      body.dark-mode .modal {
+        background-color: #2d2d2d;
+      }
+
+      body.dark-mode .form-input {
+        background-color: #404040;
+        border-color: #4d4d4d;
+        color: #e5e5e5;
+      }
+
+      .app-container {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header {
+        background-color: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .header-left h1 {
+        font-size: 1.5rem;
+      }
+
+      .header-center {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .header-right {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .week-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background-color: #f3f4f6;
+        padding: 0.25rem;
+        border-radius: 0.5rem;
+      }
+
+      .btn,
+      .btn-icon,
+      .btn-primary,
+      .btn-secondary {
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        border: none;
+        cursor: pointer;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+      }
+
+      .btn-primary {
+        background-color: #3b82f6;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #2563eb;
+      }
+
+      .btn-secondary {
+        background-color: #f3f4f6;
+        color: #374151;
+      }
+
+      .btn-secondary:hover {
+        background-color: #e5e7eb;
+      }
+
+      .btn-icon {
+        padding: 0.5rem 0.75rem;
+        background: none;
+      }
+
+      .btn-icon:hover {
+        background-color: #e5e7eb;
+      }
+
+      .week-view {
+        flex: 1;
+        display: flex;
+        overflow: auto;
+      }
+
+      .time-column {
+        width: 80px;
+        flex-shrink: 0;
+        background-color: #f9fafb;
+        border-right: 1px solid #e5e7eb;
+      }
+
+      .header-spacer {
+        height: 60px;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .time-slots {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .time-slot {
+        height: 60px;
+        padding: 0.5rem;
+        font-size: 0.75rem;
+        color: #6b7280;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .days-container {
+        display: flex;
+        flex: 1;
+      }
+
+      .day-column {
+        flex: 1;
+        min-width: 120px;
+        border-right: 1px solid #e5e7eb;
+      }
+
+      .day-header {
+        height: 60px;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 0.5rem;
+        text-align: center;
+        background-color: white;
+      }
+
+      .day-header.today {
+        background-color: #eff6ff;
+      }
+
+      .day-name {
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .day-number.today {
+        background-color: #3b82f6;
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0.25rem auto 0;
+      }
+
+      .day-slots {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .time-cell {
+        height: 60px;
+        border-bottom: 1px solid #f3f4f6;
+        position: relative;
+        cursor: pointer;
+      }
+
+      .time-cell:hover {
+        background-color: #f9fafb;
+      }
+
+      .task-block {
+        position: absolute;
+        left: 4px;
+        right: 4px;
+        padding: 0.25rem;
+        border-radius: 0.25rem;
+        font-size: 0.75rem;
+        cursor: pointer;
+        border: 1px solid;
+        z-index: 10;
+      }
+
+      .task-block.blue {
+        background-color: #dbeafe;
+        border-color: #93c5fd;
+        color: #1e40af;
+      }
+
+      .task-block.purple {
+        background-color: #f3e8ff;
+        border-color: #d8b4fe;
+        color: #6b21a8;
+      }
+
+      body.dark-mode .task-block.purple {
+        background-color: #4a1d96;
+        border-color: #a855f7;
+        color: #ffffff;
+      }
+
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+
+      .modal {
+        background-color: white;
+        border-radius: 0.5rem;
+        width: 90%;
+        max-width: 500px;
+        padding: 1.5rem;
+      }
+
+      .form-group {
+        margin-bottom: 1rem;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="header">
+        <div class="header-left">
+          <h1>📅 Weekstack</h1>
+        </div>
+
+        <div class="header-center">
+          <button class="btn-secondary" id="todayBtn">Today</button>
+          <div class="week-nav">
+            <button class="btn-icon" id="prevWeekBtn">←</button>
+            <span class="week-range" id="weekRange"></span>
+            <button class="btn-icon" id="nextWeekBtn">→</button>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button class="btn-secondary" id="themeToggle">🌙 Dark</button>
+          <button class="btn-secondary" id="addMarch11Btn">
+            📅 March 11 Meeting
+          </button>
+          <button class="btn-primary" id="addTaskBtn">+ New Task</button>
+        </div>
+      </header>
+
+      <div class="week-view">
+        <div class="time-column">
+          <div class="header-spacer"></div>
+          <div class="time-slots" id="timeSlots"></div>
+        </div>
+        <div class="days-container" id="daysContainer"></div>
+      </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+        <h2 style="margin-bottom: 1rem">Add Task</h2>
+        <form id="taskForm">
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="taskTitle" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea
+              id="taskDescription"
+              class="form-input"
+              rows="2"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label>Time</label>
+            <select id="taskTime" class="form-input">
+              <!-- Will be populated by JS -->
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" id="cancelModalBtn">
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // State
+      let tasks = [];
+      let currentDate = new Date();
+      let isDarkMode = localStorage.getItem("darkMode") === "true";
+
+      // Load tasks
+      function loadTasks() {
+        const saved = localStorage.getItem("tasks");
+        if (saved) {
+          tasks = JSON.parse(saved).map((t) => ({
+            ...t,
+            startTime: new Date(t.startTime),
+            endTime: new Date(t.endTime),
+          }));
+        }
+      }
+
+      // Save tasks
+      function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+      }
+
+      // Dark mode
+      function toggleDarkMode() {
+        isDarkMode = !isDarkMode;
+        localStorage.setItem("darkMode", isDarkMode);
+        document.body.classList.toggle("dark-mode", isDarkMode);
+        document.getElementById("themeToggle").textContent = isDarkMode
+          ? "☀️ Light"
+          : "🌙 Dark";
+      }
+
+      // Format time
+      function formatTime(hour) {
+        return `${hour % 12 || 12}:00 ${hour >= 12 ? "PM" : "AM"}`;
+      }
+
+      // Get week range
+      function getWeekRange(date) {
+        const start = new Date(date);
+        start.setDate(date.getDate() - date.getDay());
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        return `${start.toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${end.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+      }
+
+      // Get days of week
+      function getDaysOfWeek(date) {
+        const start = new Date(date);
+        start.setDate(date.getDate() - date.getDay());
+        const days = [];
+        const today = new Date();
+
+        for (let i = 0; i < 7; i++) {
+          const day = new Date(start);
+          day.setDate(start.getDate() + i);
+          days.push({
+            date: day,
+            name: day.toLocaleDateString("en-US", { weekday: "short" }),
+            number: day.getDate(),
+            isToday: day.toDateString() === today.toDateString(),
+          });
+        }
+        return days;
+      }
+
+      // Render time slots
+      function renderTimeSlots() {
+        const container = document.getElementById("timeSlots");
+        container.innerHTML = "";
+        for (let hour = 0; hour < 24; hour++) {
+          const slot = document.createElement("div");
+          slot.className = "time-slot";
+          slot.textContent = formatTime(hour);
+          container.appendChild(slot);
+        }
+      }
+
+      // Render week view
+      function renderWeekView() {
+        const container = document.getElementById("daysContainer");
+        const days = getDaysOfWeek(currentDate);
+
+        document.getElementById("weekRange").textContent =
+          getWeekRange(currentDate);
+        container.innerHTML = "";
+
+        // Populate time select
+        const timeSelect = document.getElementById("taskTime");
+        if (timeSelect) {
+          timeSelect.innerHTML = "";
+          for (let hour = 0; hour < 24; hour++) {
+            timeSelect.innerHTML += `<option value="${hour}">${formatTime(hour)}</option>`;
+          }
+        }
+
+        days.forEach((day, dayIndex) => {
+          const col = document.createElement("div");
+          col.className = "day-column";
+
+          // Header
+          col.innerHTML = `
+                    <div class="day-header ${day.isToday ? "today" : ""}">
+                        <div class="day-name">${day.name}</div>
+                        <div class="day-number ${day.isToday ? "today" : ""}">${day.number}</div>
+                    </div>
+                    <div class="day-slots" id="slots-${dayIndex}"></div>
+                `;
+
+          container.appendChild(col);
+
+          // Time slots
+          const slots = document.getElementById(`slots-${dayIndex}`);
+          for (let hour = 0; hour < 24; hour++) {
+            const cell = document.createElement("div");
+            cell.className = "time-cell";
+            cell.onclick = () => {
+              document.getElementById("modalOverlay").style.display = "flex";
+              document.getElementById("taskTime").value = hour;
+              window.selectedDay = dayIndex;
+              window.selectedHour = hour;
+            };
+
+            // Add tasks
+            tasks.forEach((task) => {
+              const taskDate = new Date(task.startTime);
+              if (
+                task.day === dayIndex &&
+                taskDate.getHours() === hour &&
+                taskDate.toDateString() === day.date.toDateString()
+              ) {
+                const taskEl = document.createElement("div");
+                taskEl.className = `task-block ${task.color}`;
+                taskEl.innerHTML = `<div>${task.title}</div>`;
+                taskEl.onclick = (e) => {
+                  e.stopPropagation();
+                  if (confirm("Delete this task?")) {
+                    tasks = tasks.filter((t) => t.id !== task.id);
+                    saveTasks();
+                    renderWeekView();
+                  }
+                };
+                cell.appendChild(taskEl);
+              }
+            });
+
+            slots.appendChild(cell);
+          }
+        });
+      }
+
+      // Add March 11 meeting
+      function addMarch11Meeting() {
+        const march11 = new Date(2026, 2, 11, 19, 0, 0);
+        const exists = tasks.some(
+          (t) =>
+            new Date(t.startTime).toDateString() === march11.toDateString() &&
+            new Date(t.startTime).getHours() === 19,
+        );
+
+        if (!exists) {
+          tasks.push({
+            id: Date.now(),
+            title: "Important Meeting",
+            description: "7:00 PM on March 11th",
+            startTime: march11,
+            endTime: new Date(2026, 2, 11, 20, 0, 0),
+            color: "purple",
+            day: march11.getDay(),
+          });
+          saveTasks();
+
+          // Navigate to March 2026
+          currentDate = new Date(2026, 2, 1);
+          renderWeekView();
+          alert("✅ Added: Meeting on March 11, 2026 at 7:00 PM");
+        } else {
+          alert("Meeting already exists!");
+        }
+      }
+
+      // Navigation
+      document.getElementById("prevWeekBtn").onclick = () => {
+        currentDate.setDate(currentDate.getDate() - 7);
+        renderWeekView();
+      };
+
+      document.getElementById("nextWeekBtn").onclick = () => {
+        currentDate.setDate(currentDate.getDate() + 7);
+        renderWeekView();
+      };
+
+      document.getElementById("todayBtn").onclick = () => {
+        currentDate = new Date();
+        renderWeekView();
+      };
+
+      // Theme toggle
+      document.getElementById("themeToggle").onclick = toggleDarkMode;
+
+      // March 11 button
+      document.getElementById("addMarch11Btn").onclick = addMarch11Meeting;
+
+      // Add task button
+      document.getElementById("addTaskBtn").onclick = () => {
+        document.getElementById("modalOverlay").style.display = "flex";
+        document.getElementById("taskTime").value = new Date().getHours();
+      };
+
+      // Modal close
+      document.getElementById("cancelModalBtn").onclick = () => {
+        document.getElementById("modalOverlay").style.display = "none";
+      };
+
+      // Form submit
+      document.getElementById("taskForm").onsubmit = (e) => {
+        e.preventDefault();
+
+        const days = getDaysOfWeek(currentDate);
+        const startTime = new Date(days[window.selectedDay || 0].date);
+        startTime.setHours(
+          parseInt(document.getElementById("taskTime").value),
+          0,
+          0,
+          0,
+        );
+
+        tasks.push({
+          id: Date.now(),
+          title: document.getElementById("taskTitle").value,
+          description: document.getElementById("taskDescription").value,
+          startTime: startTime,
+          endTime: new Date(startTime.getTime() + 3600000),
+          color: "blue",
+          day: window.selectedDay || 0,
+        });
+
+        saveTasks();
+        renderWeekView();
+        document.getElementById("modalOverlay").style.display = "none";
+        e.target.reset();
+      };
+
+      // Click outside modal to close
+      document.getElementById("modalOverlay").onclick = (e) => {
+        if (e.target === document.getElementById("modalOverlay")) {
+          document.getElementById("modalOverlay").style.display = "none";
+        }
+      };
+
+      // Keyboard shortcuts
+      document.onkeydown = (e) => {
+        if (e.key === "Escape") {
+          document.getElementById("modalOverlay").style.display = "none";
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "d") {
+          e.preventDefault();
+          toggleDarkMode();
+        }
+      };
+
+      // Initialize
+      loadTasks();
+      renderTimeSlots();
+      renderWeekView();
+      if (isDarkMode) {
+        document.body.classList.add("dark-mode");
+        document.getElementById("themeToggle").textContent = "☀️ Light";
+      }
+    </script>
+  </body>
+</html>
